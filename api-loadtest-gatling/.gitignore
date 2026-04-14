@@ -1,0 +1,9 @@
+target/
+.mvn/repository/
+curl.txt
+.idea/
+.classpath
+.project
+.settings/
+*.iml
+.DS_Store

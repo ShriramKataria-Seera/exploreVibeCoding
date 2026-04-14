@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Security Tester (Curl)</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header-row">
+        <div>
+          <h1 class="title">API Security Tester</h1>
+          <p class="subtitle">Paste a curl command, run safe security checks, view a report.</p>
+        </div>
+        <div class="header-actions">
+          <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>
+            Download report
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2 class="card-title">Input</h2>
+
+        <label class="label" for="curlInput">Curl command</label>
+        <textarea
+          id="curlInput"
+          class="input textarea"
+          rows="7"
+          placeholder="curl -X GET 'http://localhost:3000/api/users?name=bob' -H 'Authorization: Bearer …'"
+        ></textarea>
+
+        <div class="grid">
+          <div class="field">
+            <label class="label" for="allowHosts">Allowlisted hosts (comma separated)</label>
+            <input
+              id="allowHosts"
+              class="input"
+              value="localhost,127.0.0.1"
+              placeholder="localhost,127.0.0.1,api.mycompany.internal"
+            />
+            <p class="hint">Only hosts in this list can be tested. You can paste hostnames or full URLs; supports patterns like <code>*.example.internal</code>.</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="depthSelect">Scan depth</label>
+            <select id="depthSelect" class="input">
+              <option value="basic">Basic</option>
+              <option value="deep" selected>Deep</option>
+            </select>
+            <p class="hint">Deep adds more probes (still heuristic).</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="timeoutSeconds">Timeout (seconds)</label>
+            <input id="timeoutSeconds" class="input" type="number" min="1" max="60" value="10" />
+          </div>
+
+          <div class="field">
+            <label class="label" for="maxMutations">Max mutations</label>
+            <input id="maxMutations" class="input" type="number" min="0" max="25" value="6" />
+          </div>
+
+          <div class="field">
+            <label class="label" for="maxRequests">Max requests</label>
+            <input id="maxRequests" class="input" type="number" min="1" max="50" value="20" />
+          </div>
+
+          <div class="field">
+            <label class="label" for="rateLimitCount">Rate-limit probe requests</label>
+            <input id="rateLimitCount" class="input" type="number" min="0" max="20" value="0" />
+            <p class="hint">Optional and lightweight (checks for 429).</p>
+          </div>
+        </div>
+
+        <label class="checkbox">
+          <input id="allowAnyHost" type="checkbox" />
+          Allow any host (not recommended).
+        </label>
+
+        <label class="checkbox">
+          <input id="readOnly" type="checkbox" checked />
+          Read-only mode (blocks non-GET/HEAD/OPTIONS).
+        </label>
+
+        <label class="checkbox">
+          <input id="allowUnsafeMethods" type="checkbox" />
+          Allow unsafe method tampering (deep only).
+        </label>
+
+        <label class="checkbox">
+          <input id="permissionCheck" type="checkbox" />
+          I have permission to test this API endpoint.
+        </label>
+
+        <div class="actions">
+          <button id="runBtn" class="btn btn-primary" type="button">Run tests</button>
+          <span id="statusLine" class="status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Report">
+        <h2 class="card-title">Report</h2>
+
+        <div id="narrative" class="narrative" hidden></div>
+
+        <div id="summary" class="summary" hidden></div>
+
+        <details id="baselineDetails" class="details" hidden>
+          <summary>Baseline response</summary>
+          <pre id="baselinePre" class="pre"></pre>
+        </details>
+
+        <details id="findingsDetails" class="details" hidden>
+          <summary>Baseline findings</summary>
+          <div id="findingsList" class="list"></div>
+        </details>
+
+        <div id="resultsWrap" hidden>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Result</th>
+                <th>Severity</th>
+                <th>Checklist category</th>
+                <th>Test</th>
+                <th>Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+
+        <p id="emptyState" class="empty">No report yet. Run tests to see results.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Safety</h2>
+        <ul class="bullets">
+          <li>Only use this on APIs you own or are authorized to test.</li>
+          <li>This tool uses basic, low-impact checks and heuristics; results are not a guarantee.</li>
+          <li>Authorization headers are redacted in the report preview.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

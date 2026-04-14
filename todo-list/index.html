@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todo List</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container header-row">
+        <div>
+          <h1 class="title">Todo List</h1>
+          <p class="subtitle">Local-first tasks (saved in this browser).</p>
+        </div>
+        <div class="header-actions">
+          <button id="exportBtn" class="btn btn-secondary" type="button">
+            Export
+          </button>
+          <label class="btn btn-secondary file-btn">
+            Import
+            <input id="importInput" type="file" accept="application/json" />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card" aria-label="Add a new task">
+        <form id="addForm" class="add-form" autocomplete="off">
+          <div class="field grow">
+            <label for="taskText" class="label">Task</label>
+            <input
+              id="taskText"
+              name="taskText"
+              class="input"
+              placeholder="e.g., Pay rent"
+              maxlength="200"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="taskStart" class="label">Start</label>
+            <input id="taskStart" name="taskStart" class="input" type="date" />
+          </div>
+
+          <div class="field">
+            <label for="taskDue" class="label">Due</label>
+            <input id="taskDue" name="taskDue" class="input" type="date" />
+          </div>
+
+          <div class="field">
+            <label for="taskPriority" class="label">Priority</label>
+            <select id="taskPriority" name="taskPriority" class="input">
+              <option value="2" selected>Medium</option>
+              <option value="3">High</option>
+              <option value="1">Low</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="taskTags" class="label">Tags</label>
+            <input
+              id="taskTags"
+              name="taskTags"
+              class="input"
+              placeholder="comma separated"
+              maxlength="200"
+            />
+          </div>
+
+          <div class="field">
+            <span class="label" aria-hidden="true">&nbsp;</span>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </div>
+        </form>
+        <p id="statusLine" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-label="Task controls">
+        <div class="controls">
+          <div class="field grow">
+            <label for="searchInput" class="label">Search</label>
+            <input
+              id="searchInput"
+              class="input"
+              type="search"
+              placeholder="Search tasks, tags…"
+            />
+          </div>
+
+          <div class="field">
+            <label for="sortSelect" class="label">Sort</label>
+            <select id="sortSelect" class="input">
+              <option value="smart" selected>Smart</option>
+              <option value="created_desc">Newest</option>
+              <option value="created_asc">Oldest</option>
+              <option value="due_asc">Due date</option>
+              <option value="priority_desc">Priority</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="label" aria-hidden="true">&nbsp;</span>
+            <button id="clearCompletedBtn" class="btn btn-secondary" type="button">
+              Clear completed
+            </button>
+          </div>
+        </div>
+
+        <div class="filters" aria-label="Filters">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">
+            All
+          </button>
+          <button class="chip" type="button" data-filter="active" aria-pressed="false">
+            Active
+          </button>
+          <button class="chip" type="button" data-filter="completed" aria-pressed="false">
+            Completed
+          </button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Tasks">
+        <div class="summary-row">
+          <p id="summaryText" class="summary"></p>
+          <button id="purgeBtn" class="btn btn-danger" type="button">
+            Reset all
+          </button>
+        </div>
+        <ol id="taskList" class="task-list"></ol>
+        <p id="emptyState" class="empty" hidden>No tasks yet. Add one above.</p>
+      </section>
+    </main>
+
+    <dialog id="editDialog" class="dialog" aria-label="Edit task">
+      <form id="editForm" class="dialog-body" method="dialog">
+        <h2 class="dialog-title">Edit task</h2>
+
+        <input id="editId" type="hidden" />
+
+        <div class="field">
+          <label for="editText" class="label">Task</label>
+          <input id="editText" class="input" maxlength="200" required />
+        </div>
+
+        <div class="field">
+          <label for="editNotes" class="label">Notes</label>
+          <textarea id="editNotes" class="input textarea" rows="4" maxlength="2000"></textarea>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="editStart" class="label">Start</label>
+            <input id="editStart" class="input" type="date" />
+          </div>
+          <div class="field">
+            <label for="editDue" class="label">Due</label>
+            <input id="editDue" class="input" type="date" />
+          </div>
+          <div class="field">
+            <label for="editPriority" class="label">Priority</label>
+            <select id="editPriority" class="input">
+              <option value="3">High</option>
+              <option value="2">Medium</option>
+              <option value="1">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editTags" class="label">Tags</label>
+          <input id="editTags" class="input" maxlength="200" placeholder="comma separated" />
+        </div>
+
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" value="cancel">Cancel</button>
+          <button id="editSaveBtn" class="btn btn-primary" value="default">
+            Save
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

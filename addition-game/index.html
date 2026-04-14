@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Addition Quest</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="bg">
+      <div class="blob b1" aria-hidden="true"></div>
+      <div class="blob b2" aria-hidden="true"></div>
+      <div class="blob b3" aria-hidden="true"></div>
+      <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+    </div>
+
+    <main class="shell">
+      <header class="top">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">+</div>
+          <div class="title">
+            <h1>Addition Quest</h1>
+            <p class="subtitle">Quick math. Big smiles.</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btnSettings" class="btn ghost" type="button" aria-haspopup="dialog">
+            Settings
+          </button>
+          <button id="btnReset" class="btn danger" type="button" title="Reset score and streak">
+            Reset
+          </button>
+        </div>
+      </header>
+
+      <section class="card game" aria-label="Addition game">
+        <div class="hud" aria-label="Scoreboard">
+          <div class="pill">
+            <span class="pill-k">Score</span>
+            <span id="score" class="pill-v" aria-live="polite">0</span>
+          </div>
+          <div class="pill">
+            <span class="pill-k">Streak</span>
+            <span id="streak" class="pill-v" aria-live="polite">0</span>
+          </div>
+          <div class="pill">
+            <span class="pill-k">Best</span>
+            <span id="best" class="pill-v" aria-live="polite">0</span>
+          </div>
+          <div class="pill timer" id="timerPill">
+            <span class="pill-k">Time</span>
+            <span id="timeLeft" class="pill-v" aria-live="polite">-</span>
+          </div>
+        </div>
+
+        <div class="problem" aria-label="Current problem">
+          <div class="equation" role="group" aria-label="Solve this">
+            <span id="a" class="num">0</span>
+            <span class="op" aria-hidden="true">+</span>
+            <span id="b" class="num">0</span>
+            <span class="op" aria-hidden="true">=</span>
+            <span id="answerSlot" class="slot" aria-label="Your answer">?</span>
+          </div>
+          <p id="hint" class="hint" aria-live="polite"></p>
+        </div>
+
+        <div class="entry" aria-label="Answer entry">
+          <label class="sr-only" for="answerInput">Answer</label>
+          <input
+            id="answerInput"
+            class="input"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Type or tap numbers"
+            aria-describedby="hint"
+          />
+          <div class="entry-actions">
+            <button id="btnCheck" class="btn primary" type="button">Check</button>
+            <button id="btnNext" class="btn" type="button">Next</button>
+          </div>
+        </div>
+
+        <div class="keypad" aria-label="Number keypad">
+          <button class="key" type="button" data-key="7">7</button>
+          <button class="key" type="button" data-key="8">8</button>
+          <button class="key" type="button" data-key="9">9</button>
+          <button class="key key-fn" type="button" data-key="back" aria-label="Backspace">
+            Back
+          </button>
+          <button class="key" type="button" data-key="4">4</button>
+          <button class="key" type="button" data-key="5">5</button>
+          <button class="key" type="button" data-key="6">6</button>
+          <button class="key key-fn" type="button" data-key="clear">Clear</button>
+          <button class="key" type="button" data-key="1">1</button>
+          <button class="key" type="button" data-key="2">2</button>
+          <button class="key" type="button" data-key="3">3</button>
+          <button class="key key-fn" type="button" data-key="enter">Enter</button>
+          <div class="key wide" aria-hidden="true"></div>
+          <button class="key" type="button" data-key="0">0</button>
+          <div class="key wide" aria-hidden="true"></div>
+        </div>
+
+        <footer class="footer">
+          <div class="stars" aria-label="Stars">
+            <span class="star" id="star1" aria-hidden="true">*</span>
+            <span class="star" id="star2" aria-hidden="true">*</span>
+            <span class="star" id="star3" aria-hidden="true">*</span>
+          </div>
+          <p class="micro" id="microTip">Tip: Use the keypad for big-button mode.</p>
+        </footer>
+      </section>
+    </main>
+
+    <dialog id="settingsDialog" class="dialog" aria-label="Settings">
+      <form method="dialog" class="dialog-inner">
+        <div class="dialog-head">
+          <h2>Settings</h2>
+          <button class="btn ghost" value="close" aria-label="Close settings" type="submit">
+            Close
+          </button>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty">
+              <option value="easy">Easy (0-10)</option>
+              <option value="medium">Medium (0-20)</option>
+              <option value="hard">Hard (0-50)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="maxNumber">Max number</label>
+            <input id="maxNumber" class="input small" type="number" min="5" max="500" step="1" />
+            <p class="note">Used when Difficulty is Custom.</p>
+          </div>
+
+          <div class="field">
+            <label for="mode">Mode</label>
+            <select id="mode">
+              <option value="practice">Practice (no timer)</option>
+              <option value="timed">Timed (60s)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="timerSeconds">Timer seconds</label>
+            <input id="timerSeconds" class="input small" type="number" min="10" max="600" step="5" />
+            <p class="note">Used when Mode is Timed.</p>
+          </div>
+
+          <div class="field">
+            <label class="toggle">
+              <input id="sound" type="checkbox" />
+              <span>Sound effects</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label class="toggle">
+              <input id="celebrate" type="checkbox" />
+              <span>Confetti on streaks</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label class="toggle">
+              <input id="autoNext" type="checkbox" />
+              <span>Auto-next on correct</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button id="btnSaveSettings" class="btn primary" type="button">Save</button>
+          <button class="btn" value="close" type="submit">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
